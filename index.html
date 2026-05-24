@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موقع نور الحياة - القرآن الكريم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0b4a43; 
+            --secondary-color: #d4af37; 
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 30px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border-bottom: 5px solid var(--secondary-color);
+        }
+
+        header h1 { margin: 0; font-size: 3rem; color: var(--secondary-color); }
+        header p { margin: 10px 0 0; font-size: 1.2rem; opacity: 0.9; }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .controls-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        select {
+            padding: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        select:focus { border-color: var(--primary-color); }
+
+        .audio-player { width: 100%; margin-top: 15px; border-radius: 8px; }
+
+        .surah-info {
+            background-color: #eaf4f2;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px dashed var(--primary-color);
+        }
+        .surah-info h3 { margin: 0 0 10px 0; color: var(--primary-color); }
+
+        .loading { text-align: center; font-size: 1.5rem; color: var(--primary-color); display: none; }
+
+        /* تنسيق الآيات والتفسير */
+        .ayah-container {
+            border-bottom: 1px solid #eee;
+            padding: 25px 0;
+        }
+
+        .ayah-container:last-child { border-bottom: none; }
+
+        .uthmani-text {
+            font-family: 'Amiri Quran', serif;
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            line-height: 2.5;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .ayah-number {
+            display: inline-block;
+            background: url('https://upload.wikimedia.org/wikipedia/commons/4/4b/Aya.svg') no-repeat center center;
+            background-size: contain;
+            width: 45px;
+            height: 45px;
+            line-height: 45px;
+            text-align: center;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            color: #000;
+            margin: 0 10px;
+        }
+
+        .translation-tafsir {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 4px solid var(--secondary-color);
+            margin-top: 15px;
+        }
+
+        .tafsir-title { font-weight: bold; color: var(--primary-color); margin-bottom: 5px; }
+        .english-text { direction: ltr; text-align: left; color: #555; margin-top: 10px; font-size: 1.1rem;}
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>نور الحياة</h1>
+        <p>موسوعة القرآن الكريم - تلاوة، رسم عثماني، وتفسير</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <div class="controls-group">
+                <select id="reciter">
+                    <option value="https://server7.mp3quran.net/basit/">الشيخ عبدالباسط عبدالصمد</option>
+                    <option value="https://server8.mp3quran.net/afs/">الشيخ مشاري العفاسي</option>
+                    <option value="https://server11.mp3quran.net/sds/">الشيخ عبدالرحمن السديس</option>
+                    <option value="https://server13.mp3quran.net/husr/">الشيخ محمود خليل الحصري</option>
+                </select>
+
+                <select id="surah-select">
+                    </select>
+            </div>
+
+            <div class="surah-info" id="surah-info">
+                <h3 id="surah-name">جاري تحميل البيانات...</h3>
+                <p id="surah-meta"></p>
+            </div>
+
+            <audio id="player" class="audio-player" controls>
+                <source id="audio-source" src="" type="audio/mpeg">
+                متصفحك لا يدعم مشغل الصوت.
+            </audio>
+        </div>
+
+        <div class="card">
+            <div id="loading" class="loading">⏳ جاري تحميل الآيات والتفسير...</div>
+            <div id="quran-content">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // تعريف العناصر
+        const surahSelect = document.getElementById('surah-select');
+        const reciterSelect = document.getElementById('reciter');
+        const player = document.getElementById('player');
+        const audioSource = document.getElementById('audio-source');
+        const quranContent = document.getElementById('quran-content');
+        const loading = document.getElementById('loading');
+        
+        const surahNameEl = document.getElementById('surah-name');
+        const surahMetaEl = document.getElementById('surah-meta');
+
+        // دالة لجلب قائمة السور للفهرس
+        async function fetchSurahsList() {
+            try {
+                const response = await fetch('https://api.alquran.cloud/v1/surah');
+                const data = await response.json();
+                
+                data.data.forEach(surah => {
+                    const option = document.createElement('option');
+                    option.value = surah.number;
+                    const typeAr = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+                    option.textContent = `${surah.number}. سورة ${surah.name} (${typeAr})`;
+                    surahSelect.appendChild(option);
+                });
+
+                // تحميل السورة الأولى (الفاتحة) افتراضياً
+                loadSurahData(1);
+            } catch (error) {
+                console.error("خطأ في جلب السور:", error);
+                surahNameEl.textContent = "حدث خطأ في الاتصال بالخادم.";
+            }
+        }
+
+        // دالة لجلب الآيات، التفسير، والترجمة لسورة معينة
+        async function loadSurahData(surahNumber) {
+            loading.style.display = 'block';
+            quranContent.innerHTML = '';
+            
+            try {
+                // جلب النص العثماني، التفسير الميسر، والترجمة الإنجليزية في نفس الوقت
+                const [quranRes, tafsirRes, transRes] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-uthmani`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/ar.muyassar`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/en.asad`)
+                ]);
+
+                const quranData = await quranRes.json();
+                const tafsirData = await tafsirRes.json();
+                const transData = await transRes.json();
+
+                const surah = quranData.data;
+                const typeAr = surah.revelationType === 'Meccan' ? 'مكية (نزلت قبل الهجرة)' : 'مدنية (نزلت بعد الهجرة)';
+                
+                // تحديث بطاقة السورة
+                surahNameEl.textContent = `سورة ${surah.name}`;
+                surahMetaEl.textContent = `مكان النزول: ${typeAr} | عدد آياتها: ${surah.numberOfAyahs} آية`;
+
+                // تحديث الصوت
+                updateAudio(surahNumber);
+
+                // بناء واجهة الآيات
+                let htmlContent = '';
+                
+                // إضافة البسملة إذا لم تكن الفاتحة أو التوبة
+                if (surahNumber !== 1 && surahNumber !== 9) {
+                    htmlContent += `<div class="uthmani-text" style="margin-bottom: 30px;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
+                }
+
+                for (let i = 0; i < surah.ayahs.length; i++) {
+                    let ayahText = surah.ayahs[i].text;
+                    let tafsirText = tafsirData.data.ayahs[i].text;
+                    let transText = transData.data.ayahs[i].text;
+                    let ayahNum = surah.ayahs[i].numberInSurah;
+
+                    // إزالة البسملة المدمجة في السورة الأولى من النص لتجنب التكرار
+                    if (surahNumber !== 1 && i === 0 && ayahText.startsWith('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ')) {
+                        ayahText = ayahText.replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ', '');
+                    }
+
+                    htmlContent += `
+                        <div class="ayah-container">
+                            <div class="uthmani-text">
+                                ${ayahText} <span class="ayah-number">${ayahNum}</span>
+                            </div>
+                            <div class="translation-tafsir">
+                                <div class="tafsir-title">📖 التفسير الميسر:</div>
+                                <div style="font-size: 1.1rem; line-height: 1.8;">${tafsirText}</div>
+                                <hr style="border:0; border-top:1px solid #ddd; margin:10px 0;">
+                                <div class="tafsir-title">🌐 English Translation:</div>
+                                <div class="english-text">${transText}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                quranContent.innerHTML = htmlContent;
+
+            } catch (error) {
+                console.error("خطأ في جلب بيانات السورة:", error);
+                quranContent.innerHTML = '<p style="color:red; text-align:center;">حدث خطأ أثناء تحميل السورة. يرجى المحاولة لاحقاً.</p>';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // دالة لتحديث الملف الصوتي (تنسيق 3 أرقام للسورة مثل 001, 002, 114)
+        function updateAudio(surahNumber) {
+            const serverUrl = reciterSelect.value;
+            // تحويل الرقم إلى 3 خانات
+            const formattedSurahNumber = String(surahNumber).padStart(3, '0'); 
+            const audioUrl = `${serverUrl}${formattedSurahNumber}.mp3`;
+            
+            audioSource.src = audioUrl;
+            player.load();
+            // player.play(); // إلغاء التعليق إذا أردت التشغيل التلقائي عند التغيير
+        }
+
+        // أحداث التغيير
+        surahSelect.addEventListener('change', (e) => {
+            loadSurahData(e.target.value);
+        });
+
+        reciterSelect.addEventListener('change', () => {
+            updateAudio(surahSelect.value);
+            player.play();
+        });
+
+        // بدء التشغيل عند تحميل الصفحة
+        window.onload = fetchSurahsList;
+
+    </script>
+</body>
+</html>
